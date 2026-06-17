@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>STA 122 — PDFNest Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --primary:#E8302A;--primary-dark:#C0251F;--primary-light:#F05550;
+  --red-bg:rgba(232,48,42,0.08);--red-bg-hover:rgba(232,48,42,0.13);--red-border:rgba(232,48,42,0.25);
+  --bg:#F5F5F7;--surface:#FFFFFF;--surface2:#F0F0F2;
+  --border:#E4E4E8;--border2:#D0D0D5;
+  --ink:#0F0F0F;--ink2:#3A3A3F;--ink3:#6E6E78;--ink4:#9E9EA8;
+  --green:#16A34A;--amber:#D97706;--blue:#2563EB;--purple:#7C3AED;
+  --r-card:16px;--r-input:12px;--r-pill:999px;--r-sm:8px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0F0F0F;--surface:#1A1A1A;--surface2:#242424;
+    --border:#2A2A2A;--border2:#333;
+    --ink:#F0F0F4;--ink2:#C8C8D0;--ink3:#8A8A96;--ink4:#606068;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;padding-bottom:120px}
+
+/* NAV */
+.top-nav{position:sticky;top:0;height:56px;background:var(--surface);border-bottom:1px solid var(--border);z-index:100;display:flex;align-items:center;padding:0 16px;gap:10px}
+.nav-back{width:36px;height:36px;border-radius:var(--r-sm);background:var(--surface2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink2);flex-shrink:0}
+.nav-logo{width:34px;height:34px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo svg{width:20px;height:20px}
+.nav-brand{display:flex;flex-direction:column;line-height:1.2}
+.nav-brand strong{font-size:14px;font-weight:700;color:var(--ink)}
+.nav-brand span{font-size:11px;color:var(--ink3)}
+.nav-spacer{flex:1}
+.timer-chip{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--primary);background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--r-pill);padding:4px 12px;margin-right:6px}
+.bk-toggle{width:36px;height:36px;border-radius:var(--r-sm);background:var(--surface2);border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+
+/* HERO */
+.hero{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 16px 16px}
+.breadcrumb{font-size:12px;color:var(--ink3);margin-bottom:10px}.breadcrumb span{color:var(--primary);font-weight:600}
+.hero-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--red-bg);color:var(--primary);border:1px solid var(--red-border);border-radius:var(--r-pill);padding:3px 10px;margin-bottom:10px}
+.hero h1{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.hero h1 em{color:var(--primary);font-style:normal}
+.hero-sub{font-size:13px;color:var(--ink3);margin-bottom:14px}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat-chip{font-size:12px;font-weight:600;border-radius:var(--r-pill);padding:4px 10px;border:1px solid transparent}
+.stat-chip.blue{background:rgba(37,99,235,.1);color:var(--blue);border-color:rgba(37,99,235,.2)}
+.stat-chip.green{background:rgba(22,163,74,.1);color:var(--green);border-color:rgba(22,163,74,.2)}
+.stat-chip.red{background:var(--red-bg);color:var(--primary);border-color:var(--red-border)}
+.stat-chip.purple{background:rgba(124,58,237,.1);color:var(--purple);border-color:rgba(124,58,237,.2)}
+.stat-chip.amber{background:rgba(217,119,6,.1);color:var(--amber);border-color:rgba(217,119,6,.2)}
+.progress-bar-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar-bg{flex:1;height:6px;background:var(--surface2);border-radius:var(--r-pill);overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:var(--r-pill);transition:width .4s ease;width:0}
+.progress-label{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap}
+
+/* ACTION BUTTONS */
+.action-row{max-width:720px;margin:14px auto;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;border-radius:var(--r-pill);padding:8px 18px;cursor:pointer;border:none;transition:all .15s}
+.btn-outline{background:var(--surface);border:1.5px solid var(--border2);color:var(--ink2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-ghost-red{background:var(--red-bg);color:var(--primary);border:1px solid var(--red-border)}.btn-ghost-red:hover{background:var(--red-bg-hover)}
+.btn-danger{background:var(--primary);color:#fff}.btn-danger:hover{background:var(--primary-dark)}
+
+/* CONTENT */
+.content{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* BOOKMARKS PANEL */
+#bm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;margin-bottom:14px;display:none}
+#bm-card h3{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink2)}
+#bm-list{display:flex;flex-wrap:wrap;gap:6px}
+.bm-pill{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--red-bg);color:var(--primary);border:1px solid var(--red-border);border-radius:var(--r-pill);padding:3px 10px;cursor:pointer}.bm-pill:hover{background:var(--red-bg-hover)}
+
+/* SUMMARY */
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);margin-bottom:14px;overflow:hidden}
+.sum-toggle{width:100%;background:none;border:none;padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;font-family:'Inter',sans-serif}
+.sum-toggle-icon{font-size:16px}
+.sum-toggle-text{font-size:14px;font-weight:600;color:var(--ink);flex:1}
+.sum-arrow{font-size:12px;color:var(--ink3);transition:transform .2s}
+.sum-card.open .sum-arrow{transform:rotate(180deg)}
+#sum-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.sum-card.open #sum-body{display:block}
+.sum-week{margin-top:14px}
+.sum-week h4{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px}
+.sum-week p{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:4px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--primary);background:var(--red-bg);border:1px solid var(--red-border);border-radius:4px;padding:1px 6px;display:inline-block}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--ink3)}
+#search-input{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--border2);border-radius:var(--r-input);background:var(--surface);font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s}
+#search-input:focus{border-color:var(--primary)}
+
+/* FILTERS */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter-pill{font-size:12px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill);border:1.5px solid var(--border2);background:var(--surface);color:var(--ink3);cursor:pointer;transition:all .15s}
+.filter-pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* SHUFFLE NOTE */
+#shuffle-note{display:none;font-size:12px;font-style:italic;color:var(--ink3);margin-bottom:10px;text-align:center}
+
+/* QUESTION LIST */
+#q-list{display:flex;flex-direction:column;gap:12px}
+.no-results{text-align:center;padding:40px 20px;color:var(--ink3);font-size:14px;display:none}
+
+/* QUESTION CARD */
+.q-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-card);padding:16px;box-shadow:var(--shadow-sm);animation:fadeUp .25s ease forwards;transition:border-color .15s}
+.q-card.bookmarked{border-color:var(--primary)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.q-meta{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:var(--surface2);color:var(--ink3);border-radius:var(--r-sm);padding:2px 8px}
+.q-topic{font-size:11px;font-weight:600;background:var(--red-bg);color:var(--primary);border:1px solid var(--red-border);border-radius:var(--r-pill);padding:2px 8px}
+.q-type{font-size:11px;font-weight:600;background:rgba(37,99,235,.1);color:var(--blue);border:1px solid rgba(37,99,235,.2);border-radius:var(--r-pill);padding:2px 8px}
+.q-bk-btn{margin-left:auto;background:none;border:none;cursor:pointer;font-size:16px;opacity:.4;transition:opacity .15s}.q-bk-btn:hover,.q-bk-btn.active{opacity:1}
+.q-text{font-size:14px;font-weight:500;line-height:1.65;margin-bottom:14px;color:var(--ink)}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:480px){.options-grid{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-input);cursor:pointer;transition:all .15s;background:var(--surface)}
+.opt:hover:not(.disabled){border-color:var(--primary);background:var(--red-bg)}
+.opt.disabled{cursor:default}
+.opt.correct{border-color:var(--green);background:rgba(22,163,74,.08)}
+.opt.wrong{border-color:var(--primary);background:var(--red-bg)}
+.opt.revealed-correct{border-color:var(--green);background:rgba(22,163,74,.05)}
+.opt-letter{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--ink3);flex-shrink:0;transition:all .15s}
+.opt.correct .opt-letter{background:var(--green);color:#fff}
+.opt.wrong .opt-letter{background:var(--primary);color:#fff}
+.opt.revealed-correct .opt-letter{background:rgba(22,163,74,.2);color:var(--green)}
+.opt-text{font-size:13px;color:var(--ink2);line-height:1.4}
+.reveal-btn{font-size:12px;font-weight:600;color:var(--ink3);background:var(--surface2);border:none;border-radius:var(--r-pill);padding:6px 14px;cursor:pointer;margin-bottom:10px}.reveal-btn:hover{color:var(--primary)}
+.explanation{border-left:3px solid var(--primary);background:var(--red-bg);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;font-size:13px;color:var(--ink2);line-height:1.6;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* DIAGNOSIS BAR */
+#diag-bar{position:fixed;bottom:56px;left:0;right:0;display:flex;justify-content:center;padding:10px 16px;z-index:90;opacity:0;pointer-events:none;transition:opacity .3s}
+#diag-bar.show{opacity:1;pointer-events:all}
+#diag-btn{background:var(--primary);color:#fff;border:none;border-radius:var(--r-pill);padding:12px 24px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-lg);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,48,42,.4),var(--shadow-lg)}50%{box-shadow:0 0 0 8px rgba(232,48,42,0),var(--shadow-lg)}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:flex-end}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-height:88vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:var(--r-pill);margin:12px auto 0}
+.modal-header{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);z-index:1}
+.modal-header h2{font-size:16px;font-weight:700;flex:1}
+.modal-close{background:var(--surface2);border:none;border-radius:var(--r-sm);width:32px;height:32px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+#modal-body{padding:16px}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+@media(max-width:400px){.score-grid{grid-template-columns:1fr 1fr}}
+.score-cell{border-radius:var(--r-card);padding:14px;text-align:center}
+.score-cell.g{background:rgba(22,163,74,.1)}.score-cell.r{background:var(--red-bg)}.score-cell.b{background:rgba(37,99,235,.1)}.score-cell.a{background:rgba(217,119,6,.1)}
+.score-cell .sc-val{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace}.score-cell.g .sc-val{color:var(--green)}.score-cell.r .sc-val{color:var(--primary)}.score-cell.b .sc-val{color:var(--blue)}.score-cell.a .sc-val{color:var(--amber)}
+.score-cell .sc-lbl{font-size:11px;font-weight:600;color:var(--ink3);margin-top:2px}
+.section-title{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:10px;margin-top:16px}
+.topic-bar-row{margin-bottom:10px}
+.topic-bar-label{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.topic-bar-bg{height:8px;background:var(--surface2);border-radius:var(--r-pill);overflow:hidden}
+.topic-bar-fill{height:100%;border-radius:var(--r-pill);width:0;transition:width .6s ease}
+.type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.type-cell{background:var(--surface2);border-radius:var(--r-card);padding:12px 8px;text-align:center}
+.type-cell .tc-icon{font-size:20px;margin-bottom:4px}
+.type-cell .tc-val{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.type-cell .tc-lbl{font-size:11px;color:var(--ink3);font-weight:600}
+.focus-card{border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px;font-size:13px;color:var(--ink2)}
+.focus-card.critical{background:rgba(232,48,42,.08);border-left:3px solid var(--primary)}
+.focus-card.warning{background:rgba(217,119,6,.08);border-left:3px solid var(--amber)}
+.focus-card.good{background:rgba(22,163,74,.08);border-left:3px solid var(--green)}
+.verdict-box{background:var(--ink);color:#fff;border-radius:var(--r-card);padding:16px;margin-top:16px;font-size:14px;line-height:1.6}
+.verdict-box strong{color:var(--primary-light)}
+.modal-footer{display:flex;gap:8px;padding:16px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface)}
+.btn-secondary{background:var(--surface2);color:var(--ink2);border:none;flex:1}.btn-primary-red{background:var(--primary);color:#fff;border:none;flex:2}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:none;background:none;color:var(--ink3);font-family:'Inter',sans-serif;font-size:10px;font-weight:600}
+.bnav-item.active{color:var(--primary)}
+.bnav-icon{font-size:18px}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <button class="nav-back">←</button>
+  <div class="nav-logo">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="2" width="11" height="14" rx="2" fill="white" opacity=".9"/>
+      <path d="M6 6h5M6 9h5M6 12h3" stroke="#E8302A" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M17 8c0 4-3.5 7-7 9" stroke="rgba(255,255,255,.5)" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="nav-brand"><strong>PDFNest</strong><span>Quiz Mode</span></div>
+  <div class="nav-spacer"></div>
+  <div class="timer-chip" id="timer">⏱ 00:00</div>
+  <button class="bk-toggle" onclick="toggleBookmarks()">🔖</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="breadcrumb">AFIT › 100 Level › Statistics › <span>STA 122 Quiz</span></div>
+  <div class="hero-tag">AFIT · 100 LEVEL · STATISTICS</div>
+  <h1>STA 122 — <em>Statistical Computing I</em></h1>
+  <div class="hero-sub">Weeks 1–12 · 80 Questions · Lecture Notes 2024/2025</div>
+  <div class="stats-row">
+    <div class="stat-chip blue">Showing: <span id="s-showing">80</span></div>
+    <div class="stat-chip green">Correct: <span id="s-correct">0</span></div>
+    <div class="stat-chip red">Wrong: <span id="s-wrong">0</span></div>
+    <div class="stat-chip purple">Attempted: <span id="s-attempted">0</span></div>
+    <div class="stat-chip amber">Score: <span id="s-score">0%</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill"></div></div>
+    <div class="progress-label"><span id="prog-label">0 / 80</span></div>
+  </div>
+</div>
+
+<!-- ACTION BUTTONS -->
+<div class="action-row">
+  <button class="btn btn-outline" onclick="shuffleQuestions()">🔀 Shuffle</button>
+  <button class="btn btn-ghost-red" onclick="revealAll()">👁 Reveal All</button>
+  <button class="btn btn-danger" onclick="resetQuiz()">↺ Reset</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+  <!-- BOOKMARKS -->
+  <div id="bm-card"><h3>🔖 Bookmarked Questions</h3><div id="bm-list"></div></div>
+
+  <!-- SUMMARY -->
+  <div class="sum-card" id="sum-card">
+    <button class="sum-toggle" id="sum-toggle" onclick="toggleSummary()">
+      <span class="sum-toggle-icon">📚</span>
+      <span class="sum-toggle-text">Topic Revision Summary</span>
+      <span class="sum-arrow">▼</span>
+    </button>
+    <div id="sum-body">
+      <div class="sum-week">
+        <h4>Week 1 — Introduction to SPSS</h4>
+        <p><span class="chip">SPSS</span> stands for Statistical Package for the Social Sciences. First launched in <span class="chip">1968</span>; acquired by <span class="chip">IBM</span> in 2009. Used for data editing, analysis, and reporting.</p>
+        <p>Key windows: <span class="chip">Data View</span> (data values), <span class="chip">Variable View</span> (metadata/dictionary), <span class="chip">Output Viewer</span> (results), <span class="chip">Syntax Editor</span> (code commands). Syntax advantages: saveable, replicable, shareable.</p>
+        <p>SPSS opens: <span class="chip">.xlsx</span> <span class="chip">.csv</span> <span class="chip">.txt</span> SQL databases, Stata, SAS files.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 2 — Types of Data</h4>
+        <p><span class="chip">Nominal</span>: no order (gender, race) → non-parametric tests (chi-square, Mann-Whitney U).</p>
+        <p><span class="chip">Ordinal</span>: meaningful order, no fixed interval (education level, satisfaction) → non-parametric.</p>
+        <p><span class="chip">Interval</span>: equal intervals, NO true zero (temperature °C) → parametric (t-test, ANOVA).</p>
+        <p><span class="chip">Ratio</span>: equal intervals + true zero (height, weight, income) → parametric.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 3 — Data Entry & Structuring</h4>
+        <p>Data organised in rows (<span class="chip">cases</span>) and columns (<span class="chip">variables</span>). Variable View defines: <span class="chip">name</span>, <span class="chip">type</span>, <span class="chip">label</span>, <span class="chip">values</span>, <span class="chip">missing</span>, <span class="chip">measure</span>. Use <span class="chip">Data > Sort Cases</span> and <span class="chip">Data > Select Cases</span> for manipulation.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 4–5 — Descriptive Stats & Hypothesis Testing</h4>
+        <p>Descriptive: <span class="chip">Analyze > Descriptive Statistics > Descriptives</span> for mean/SD; <span class="chip">Frequencies</span> for categorical. t-tests: <span class="chip">Independent</span> (two groups), <span class="chip">Paired</span> (same group, two times), <span class="chip">One-Sample</span> (vs known value). Key: interpret <span class="chip">p-value</span> and <span class="chip">confidence interval</span>.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 6 — Correlation & ANOVA</h4>
+        <p>Correlation: <span class="chip">Analyze > Correlate > Bivariate</span> → Pearson's r or Spearman's. ANOVA: <span class="chip">Analyze > Compare Means > One-Way ANOVA</span> → interpret <span class="chip">F-statistic</span>, p-value, and post-hoc tests.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 8 — Graphical Representation</h4>
+        <p><span class="chip">Histogram</span>: frequency distribution of continuous variable. <span class="chip">Boxplot</span>: five-number summary (min, Q1, median, Q3, max); IQR shown as box; outliers as individual points. <span class="chip">Bar chart</span>: categorical data comparison. <span class="chip">Scatterplot</span>: relationship between two continuous variables. All created via <span class="chip">Graphs > Chart Builder</span>.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Weeks 9–11 — Advanced Techniques</h4>
+        <p>Organizing: <span class="chip">Data > Split File</span>, <span class="chip">Transform > Compute Variable</span>. Non-parametric: <span class="chip">Mann-Whitney U</span> (2 groups), <span class="chip">Kruskal-Wallis</span> (3+ groups). Reliability: <span class="chip">Cronbach's alpha</span> via Analyze > Scale > Reliability Analysis. Alpha <span class="chip">> 0.7</span> = good reliability.</p>
+      </div>
+      <div class="sum-week">
+        <h4>Week 12 — Key Vocabulary</h4>
+        <p><span class="chip">p-value</span>: probability of results by chance. <span class="chip">confidence interval</span>: range likely containing true parameter. <span class="chip">effect size</span>: magnitude of difference. <span class="chip">data transformation</span>: converting data for analysis. <span class="chip">statistical inference</span>: drawing population conclusions from sample. <span class="chip">metadata</span>: data about data (SPSS dictionary).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Search questions…" oninput="filterQuestions()"/>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-row" id="filter-row"></div>
+
+  <!-- SHUFFLE NOTE -->
+  <div id="shuffle-note">🔀 Shuffled — reset to restore original order</div>
+
+  <!-- QUESTIONS -->
+  <div id="q-list"></div>
+  <div class="no-results" id="no-results">😕 No questions match your search or filter.</div>
+</div>
+
+<!-- DIAGNOSIS BAR -->
+<div id="diag-bar">
+  <button id="diag-btn" onclick="openModal()">📊 View My Learning Diagnosis</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span>📊</span>
+      <h2>Learning Diagnosis</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary-red btn-danger" onclick="resetQuiz();closeModal()">↺ Retake Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active"><span class="bnav-icon">🏠</span>Home</button>
+  <button class="bnav-item"><span class="bnav-icon">➕</span>Contribute</button>
+  <button class="bnav-item"><span class="bnav-icon">👤</span>Profile</button>
+</nav>
+
+<script>
+const questions = [
+  // WEEK 1 — INTRO TO SPSS
+  {id:1,topic:"Intro to SPSS",type:"Theory",text:"What does SPSS stand for?",options:["Statistical Package for the Social Sciences","Statistical Processing and Simulation Software","Standard Package for Statistical Surveys","Systematic Program for Statistical Studies"],answer:0,explanation:"SPSS stands for Statistical Package for the Social Sciences. It was first launched in 1968 and is now officially called IBM SPSS Statistics after IBM acquired it in 2009."},
+  {id:2,topic:"Intro to SPSS",type:"Theory",text:"In what year was SPSS first launched?",options:["1972","1968","1980","1965"],answer:1,explanation:"SPSS was first launched in 1968, making it one of the earliest statistical software packages. IBM acquired it in 2009."},
+  {id:3,topic:"Intro to SPSS",type:"Theory",text:"Which corporation acquired SPSS in 2009?",options:["Microsoft","Google","IBM","Oracle"],answer:2,explanation:"IBM (International Business Machines) Corporation acquired SPSS in 2009. After this acquisition, the software was officially rebranded as IBM SPSS Statistics."},
+  {id:4,topic:"Intro to SPSS",type:"Theory",text:"Which of the following is NOT a file format that SPSS can open?",options:["Microsoft Excel (.xlsx)","Plain text files (.csv)","SPSS-native files (.sav)","Adobe Photoshop files (.psd)"],answer:3,explanation:"SPSS cannot open Adobe Photoshop files (.psd). It can open .xlsx, .csv, .txt, SQL databases, Stata and SAS files — all structured data formats."},
+  {id:5,topic:"Intro to SPSS",type:"Theory",text:"Which SPSS window is described as displaying data values in a spreadsheet-like fashion?",options:["Variable View","Output Viewer","Syntax Editor","Data View"],answer:3,explanation:"The Data View window displays all data values in a spreadsheet-like layout. The Variable View shows metadata (labels, types, etc.) about those variables."},
+  {id:6,topic:"Intro to SPSS",type:"Theory",text:"What is the SPSS term for the metadata associated with data (variable names, labels, value labels, etc.)?",options:["Codebook","Data Registry","The Dictionary","Variable Schema"],answer:2,explanation:"In SPSS, the metadata about variables (names, labels, value labels, types) is collectively called the Dictionary. In other contexts this would be called a codebook."},
+  {id:7,topic:"Intro to SPSS",type:"Theory",text:"Which SPSS window allows users to write and execute SPSS syntax commands?",options:["Data View","Output Viewer","Variable View","Syntax Editor"],answer:3,explanation:"The Syntax Editor is the SPSS window where users write and run SPSS syntax code. The shortcut to run syntax is Ctrl + R."},
+  {id:8,topic:"Intro to SPSS",type:"Theory",text:"The SPSS Output Viewer window is most similar in look and feel to which of the following?",options:["A Notepad text file","A PowerPoint slide","A relational database","A CSV spreadsheet"],answer:1,explanation:"The Output Viewer holds blocks of text, tables, and charts — similar in feel to a PowerPoint slide. The Syntax Editor, by contrast, resembles Notepad."},
+  {id:9,topic:"Intro to SPSS",type:"Theory",text:"Which of the following is a key merit of using SPSS syntax over the point-and-click menu?",options:["Syntax is faster to type than clicking menus","Syntax allows real-time collaboration online","Syntax can be saved, corrected, rerun, and shared","Syntax automatically formats output for publication"],answer:2,explanation:"The main advantages of SPSS syntax are that it can be saved, corrected, rerun, and shared between projects or users, making your work replicable and verifiable."},
+  {id:10,topic:"Intro to SPSS",type:"Theory",text:"A variable that has a distinct value for every case in an SPSS data file is called a:",options:["Key variable","Unique case identifier","Primary index","Row tag"],answer:1,explanation:"A variable with a distinct value for every single case is called a unique case identifier. Having one is recommended so you can merge, correct, and cross-reference cases reliably."},
+  {id:11,topic:"Intro to SPSS",type:"Theory",text:"Creating output in SPSS (e.g., running a descriptive statistics command):",options:["Automatically saves changes to the data file","Opens the Syntax Editor","Does NOT change the original data in any way","Converts all variables to numeric format"],answer:2,explanation:"Creating output in SPSS does not change your data. SPSS uses separate windows for data and research outcomes — the data in the Data Editor remains intact."},
+  {id:12,topic:"Intro to SPSS",type:"Theory",text:"In SPSS, which keyboard shortcut is used to run syntax commands?",options:["Ctrl + S","Ctrl + R","Ctrl + Enter","F5"],answer:1,explanation:"In the SPSS Syntax Editor, pressing Ctrl + R runs the selected or current syntax command. This is the standard shortcut for executing SPSS code."},
+
+  // WEEK 2 — TYPES OF DATA
+  {id:13,topic:"Types of Data",type:"Theory",text:"Which type of data consists of categories with no inherent order?",options:["Ordinal","Ratio","Interval","Nominal"],answer:3,explanation:"Nominal data consists of categories with no inherent order. Examples include gender, race, and blood type — categories are simply labels."},
+  {id:14,topic:"Types of Data",type:"Theory",text:"Temperature measured in degrees Celsius is an example of which data type?",options:["Nominal","Ordinal","Interval","Ratio"],answer:2,explanation:"Celsius temperature is interval data — it has equal intervals between values, but no true zero (0°C does not mean 'no temperature'). This is the classic textbook example."},
+  {id:15,topic:"Types of Data",type:"Theory",text:"Which data type has both equal intervals AND a true zero point?",options:["Nominal","Ordinal","Interval","Ratio"],answer:3,explanation:"Ratio data has equal intervals between values AND a true zero (meaning zero represents the complete absence of the quantity). Examples: height, weight, income."},
+  {id:16,topic:"Types of Data",type:"Theory",text:"A student satisfaction rating scale of 1–5 (Dissatisfied to Very Satisfied) is an example of:",options:["Nominal data","Ordinal data","Interval data","Ratio data"],answer:1,explanation:"Satisfaction ratings are ordinal — they have a meaningful order (1 < 2 < 3 < 4 < 5) but the gaps between values are not necessarily equal (the difference between 1 and 2 may not equal the difference between 4 and 5)."},
+  {id:17,topic:"Types of Data",type:"Theory",text:"Which statistical tests are most appropriate for nominal and ordinal data?",options:["Parametric tests (t-tests, ANOVA)","Non-parametric tests (chi-square, Mann-Whitney U)","Factor analysis and cluster analysis","Regression and correlation"],answer:1,explanation:"Non-parametric tests (chi-square, Mann-Whitney U) are appropriate for nominal and ordinal data because these data types do not meet the assumptions required for parametric tests (like normality and equal variances)."},
+  {id:18,topic:"Types of Data",type:"Theory",text:"Which of the following is an example of RATIO data?",options:["Temperature in Celsius","Education level (primary, secondary, tertiary)","Gender (male/female)","Annual income in Naira"],answer:3,explanation:"Annual income is ratio data — it has equal intervals and a true zero (zero income = no income at all). Celsius is interval, education level is ordinal, and gender is nominal."},
+  {id:19,topic:"Types of Data",type:"Theory",text:"Which data type is appropriate for applying parametric tests like t-tests and ANOVA?",options:["Nominal only","Ordinal only","Nominal and ordinal","Interval and ratio"],answer:3,explanation:"Parametric tests like t-tests, ANOVA, and regression require data that is at least at the interval level, because these tests rely on calculating meaningful means and variances."},
+  {id:20,topic:"Types of Data",type:"Theory",text:"Education level (Primary, Secondary, Tertiary) is an example of which measurement scale?",options:["Nominal","Ordinal","Interval","Ratio"],answer:1,explanation:"Education level is ordinal — there is a meaningful order (primary < secondary < tertiary) but the intervals between levels are not equal or precisely defined."},
+
+  // WEEK 3 — DATA ENTRY
+  {id:21,topic:"Data Entry",type:"Theory",text:"In SPSS, data is organised with cases in _____ and variables in _____.",options:["Columns; rows","Rows; columns","Sheets; tabs","Fields; records"],answer:1,explanation:"SPSS organises data with cases (individual observations/respondents) in rows and variables (the characteristics being measured) in columns — just like a standard spreadsheet."},
+  {id:22,topic:"Data Entry",type:"Theory",text:"Which SPSS menu option would you use to sort cases in ascending or descending order?",options:["Transform > Sort Cases","Analyze > Sort Data","Data > Sort Cases","Edit > Arrange Cases"],answer:2,explanation:"To sort cases in SPSS, go to Data > Sort Cases. This allows you to sort the dataset by one or more variables in ascending or descending order."},
+  {id:23,topic:"Data Entry",type:"Theory",text:"In SPSS Variable View, which column allows you to define whether a variable is nominal, ordinal, or scale (interval/ratio)?",options:["Type","Label","Values","Measure"],answer:3,explanation:"The Measure column in Variable View is where you define the measurement level of a variable: Nominal, Ordinal, or Scale (which covers interval and ratio in SPSS)."},
+  {id:24,topic:"Data Entry",type:"Theory",text:"Which of the following is NOT a variable type available in SPSS Variable View?",options:["Numeric","String","Boolean","Date"],answer:2,explanation:"Boolean is not a variable type in SPSS Variable View. The main types available are Numeric, String (text), Date, Dollar, and a few others — but not a dedicated Boolean type."},
+  {id:25,topic:"Data Entry",type:"Theory",text:"What is 'metadata' in the context of SPSS?",options:["The actual data values entered in Data View","Data about the data — information describing the meaning of variables and values","A type of statistical output","A backup copy of the dataset"],answer:1,explanation:"Metadata is literally 'data about the data.' In SPSS, metadata includes variable names, labels, value labels, measurement types, and missing value codes — stored in the Variable View and the dictionary."},
+  {id:26,topic:"Data Entry",type:"Theory",text:"To import data from an Excel spreadsheet into SPSS, you would use:",options:["File > Read Text Data","File > Open > Data (selecting the .xlsx file)","Data > Import External Data","Transform > Merge Files"],answer:1,explanation:"To import Excel data, go to File > Open > Data and select the .xlsx file. SPSS will guide you through aligning columns with variables in the data editor."},
+  {id:27,topic:"Data Entry",type:"Theory",text:"Which SPSS function is used to filter and work with only a subset of cases?",options:["Transform > Compute Variable","Data > Select Cases","Analyze > Subset > Filter","Data > Split Variable"],answer:1,explanation:"Data > Select Cases allows you to filter your dataset so that only specified cases are included in subsequent analyses. Other cases are temporarily excluded but not deleted."},
+
+  // WEEK 4 — DESCRIPTIVE STATISTICS
+  {id:28,topic:"Descriptive Stats",type:"Theory",text:"In SPSS, which menu path do you follow to calculate mean, standard deviation, and other basic descriptive statistics?",options:["Analyze > Compare Means > Descriptives","Analyze > Descriptive Statistics > Descriptives","Graphs > Chart Builder > Descriptives","Data > Summarize > Descriptives"],answer:1,explanation:"To compute descriptive statistics (mean, SD, min, max, etc.) in SPSS, navigate to Analyze > Descriptive Statistics > Descriptives, then select your variables."},
+  {id:29,topic:"Descriptive Stats",type:"Theory",text:"For categorical data (e.g., gender, department), which SPSS function produces frequency counts and percentages?",options:["Analyze > Descriptive Statistics > Descriptives","Analyze > Descriptive Statistics > Frequencies","Analyze > Compare Means > Means","Analyze > Classify > Frequencies"],answer:1,explanation:"Analyze > Descriptive Statistics > Frequencies is used for categorical variables. It produces frequency tables showing counts, percentages, and cumulative percentages for each category."},
+  {id:30,topic:"Descriptive Stats",type:"Theory",text:"Which of the following is NOT displayed in a typical SPSS Descriptive Statistics output?",options:["Mean","Standard deviation","Cronbach's alpha","Minimum and maximum values"],answer:2,explanation:"Cronbach's alpha is a reliability coefficient, not a descriptive statistic. SPSS Descriptives output shows mean, SD, minimum, maximum, range, variance, skewness, and kurtosis."},
+  {id:31,topic:"Descriptive Stats",type:"Theory",text:"The initial stage of data analysis in SPSS aims to:",options:["Test all possible hypotheses about the data","Describe distributional properties and identify outliers or unusual patterns","Immediately apply regression analysis","Export data to Excel for further analysis"],answer:1,explanation:"The initial stage of data analysis describes the general distributional properties of the data and identifies outliers or unusual patterns that could affect later analyses."},
+  {id:32,topic:"Descriptive Stats",type:"Theory",text:"Which key statistic represents the middle value when data is arranged in order?",options:["Mean","Mode","Median","Standard deviation"],answer:2,explanation:"The median is the middle value when data is arranged in ascending or descending order. It is especially useful for skewed distributions where the mean may be misleading."},
+
+  // WEEK 5 — HYPOTHESIS TESTING
+  {id:33,topic:"Hypothesis Testing",type:"Theory",text:"Which t-test is used to compare the means of two INDEPENDENT groups (e.g., males vs females)?",options:["Paired Samples t-test","One-Sample t-test","Independent Samples t-test","Two-Way t-test"],answer:2,explanation:"The Independent Samples t-test compares the means of two separate, unrelated groups. For example, comparing test scores between male and female students."},
+  {id:34,topic:"Hypothesis Testing",type:"Theory",text:"A researcher measures students' anxiety levels BEFORE and AFTER an exam. Which t-test is most appropriate?",options:["Independent Samples t-test","One-Sample t-test","Paired Samples t-test","Chi-square test"],answer:2,explanation:"The Paired Samples t-test is appropriate when comparing the same group at two different time points (before and after). The two measurements are related/paired."},
+  {id:35,topic:"Hypothesis Testing",type:"Theory",text:"In SPSS, the menu path to run an Independent Samples t-test is:",options:["Analyze > Nonparametric Tests > Independent Samples","Analyze > Compare Means > Independent Samples T-test","Analyze > Descriptive Statistics > Compare Groups","Data > Analyze > T-test"],answer:1,explanation:"To run an Independent Samples t-test in SPSS: Analyze > Compare Means > Independent Samples T-test. You then specify the test variable and grouping variable."},
+  {id:36,topic:"Hypothesis Testing",type:"Theory",text:"A One-Sample t-test is used to:",options:["Compare means of two independent groups","Compare means of two related groups","Compare the sample mean to a known or hypothesised value","Test for equal variances between groups"],answer:2,explanation:"The One-Sample t-test compares the mean of a single sample to a known or hypothesised population value. For example, testing whether average exam scores differ from a national benchmark of 60%."},
+  {id:37,topic:"Hypothesis Testing",type:"Theory",text:"In hypothesis testing, a p-value less than 0.05 typically means:",options:["The null hypothesis is accepted","There is no significant difference","The result is statistically significant — the null hypothesis is rejected","The test was performed incorrectly"],answer:2,explanation:"When p < 0.05, the result is statistically significant, meaning you reject the null hypothesis. The p-value represents the probability of obtaining such extreme results by chance alone."},
+  {id:38,topic:"Hypothesis Testing",type:"Theory",text:"What does a 'confidence interval' in SPSS output tell you?",options:["The exact population parameter value","A range of values likely to contain the true population parameter","The probability of the alternative hypothesis being true","The percentage of variance explained by the test"],answer:1,explanation:"A confidence interval (e.g., 95% CI) provides a range of values within which the true population parameter is likely to fall. A 95% CI means that if the study were repeated 100 times, the interval would contain the true value 95 times."},
+
+  // WEEK 6 — CORRELATION & ANOVA
+  {id:39,topic:"Correlation & ANOVA",type:"Theory",text:"In SPSS, which menu path is used to calculate Pearson's or Spearman's correlation between two variables?",options:["Analyze > Correlate > Bivariate","Analyze > Descriptive Statistics > Correlation","Analyze > Compare Means > Correlation","Graphs > Chart Builder > Correlation"],answer:0,explanation:"To calculate correlation in SPSS: Analyze > Correlate > Bivariate. You can choose Pearson's (for interval/ratio data) or Spearman's (for ordinal data) correlation coefficient."},
+  {id:40,topic:"Correlation & ANOVA",type:"Theory",text:"Pearson's correlation coefficient (r) can range from:",options:["0 to 1","0 to 100","-1 to +1","-100 to +100"],answer:2,explanation:"Pearson's r ranges from -1 to +1. A value of +1 indicates a perfect positive correlation, -1 a perfect negative correlation, and 0 indicates no linear relationship."},
+  {id:41,topic:"Correlation & ANOVA",type:"Theory",text:"One-Way ANOVA is used to compare means across:",options:["Two variables simultaneously","Two independent groups only","Three or more independent groups","Paired observations before and after treatment"],answer:2,explanation:"One-Way ANOVA (Analysis of Variance) compares means across three or more independent groups. For just two groups, an Independent Samples t-test is used instead."},
+  {id:42,topic:"Correlation & ANOVA",type:"Theory",text:"In SPSS, to perform a One-Way ANOVA, you navigate to:",options:["Analyze > Nonparametric Tests > One-Way","Analyze > Compare Means > One-Way ANOVA","Analyze > Descriptive Statistics > ANOVA","Data > Analyse Groups > ANOVA"],answer:1,explanation:"One-Way ANOVA in SPSS: Analyze > Compare Means > One-Way ANOVA. You specify the dependent variable and the factor (grouping variable) with three or more categories."},
+  {id:43,topic:"Correlation & ANOVA",type:"Theory",text:"What does the F-statistic in ANOVA output represent?",options:["The correlation between two variables","The ratio of between-group variance to within-group variance","The difference between the largest and smallest group means","The probability that the null hypothesis is true"],answer:1,explanation:"The F-statistic is the ratio of variance between groups to variance within groups. A large F-statistic (with low p-value) suggests that group means are significantly different."},
+  {id:44,topic:"Correlation & ANOVA",type:"Theory",text:"Post-hoc tests in ANOVA are used to:",options:["Determine which specific group pairs differ significantly after a significant ANOVA result","Verify that the data is normally distributed","Replace the F-test when sample sizes are small","Convert ordinal data to interval data"],answer:0,explanation:"Post-hoc tests (e.g., Tukey, Bonferroni) are run after a significant ANOVA to identify which specific group pairs are significantly different from each other, since ANOVA only tells you that at least one difference exists."},
+  {id:45,topic:"Correlation & ANOVA",type:"Theory",text:"Spearman's correlation is preferred over Pearson's when:",options:["Both variables are measured on a ratio scale","The data is normally distributed","The data is ordinal or not normally distributed","You have more than 100 cases"],answer:2,explanation:"Spearman's rank correlation is a non-parametric alternative to Pearson's. It's appropriate when variables are ordinal or when the data violates the normality assumption required for Pearson's."},
+
+  // WEEK 8 — GRAPHICAL REPRESENTATION
+  {id:46,topic:"Graphs in SPSS",type:"Theory",text:"Which graph is best used to show the frequency distribution of a CONTINUOUS variable?",options:["Bar chart","Pie chart","Histogram","Scatterplot"],answer:2,explanation:"A histogram shows the frequency distribution of a continuous variable by dividing the range into intervals (bins) and displaying the count or frequency of observations in each bin."},
+  {id:47,topic:"Graphs in SPSS",type:"Theory",text:"In SPSS, all basic graphs (histograms, boxplots, bar charts, scatterplots) are created using:",options:["Analyze > Descriptive Statistics > Graphs","Graphs > Chart Builder","Utilities > Chart Maker","Transform > Graphical Display"],answer:1,explanation:"In SPSS, the Chart Builder (Graphs > Chart Builder) is the primary tool for creating all types of charts: histograms, boxplots, bar charts, scatterplots, and more."},
+  {id:48,topic:"Graphs in SPSS",type:"Theory",text:"A boxplot is based on which summary of data?",options:["Three-number summary (min, mean, max)","Five-number summary (min, Q1, median, Q3, max)","Six-number summary including standard deviation","Mean and standard deviation only"],answer:1,explanation:"A boxplot is based on the five-number summary: minimum, first quartile (Q1), median, third quartile (Q3), and maximum. The box itself represents the interquartile range (IQR = Q3 - Q1)."},
+  {id:49,topic:"Graphs in SPSS",type:"Theory",text:"In a boxplot, what does the line inside the box represent?",options:["The mean","The mode","The median","The interquartile range"],answer:2,explanation:"The line inside the box of a boxplot represents the median (Q2 or 50th percentile), not the mean. The box itself spans from Q1 to Q3."},
+  {id:50,topic:"Graphs in SPSS",type:"Theory",text:"In a boxplot, outliers are represented as:",options:["Shaded regions beyond the whiskers","Individual points beyond the whiskers","Dashed extensions of the whiskers","Hollow boxes"],answer:1,explanation:"Outliers in a boxplot are displayed as individual data points beyond the whiskers. The whiskers extend to the minimum and maximum values that are not considered outliers."},
+  {id:51,topic:"Graphs in SPSS",type:"Theory",text:"A bar chart is most appropriate for which type of variable?",options:["Continuous numerical variable","Categorical variable","Time-series data only","Ratio data only"],answer:1,explanation:"Bar charts are used for categorical (nominal or ordinal) variables. Each bar represents a category, and the height of the bar shows the frequency or percentage of observations in that category."},
+  {id:52,topic:"Graphs in SPSS",type:"Theory",text:"A scatterplot is used to visualise the relationship between:",options:["One categorical and one continuous variable","Two categorical variables","Two continuous variables","Three or more variables simultaneously"],answer:2,explanation:"A scatterplot displays the relationship between two continuous variables. Each point on the plot represents one observation, with one variable on the x-axis and the other on the y-axis."},
+  {id:53,topic:"Graphs in SPSS",type:"Theory",text:"In a histogram, what does the x-axis represent?",options:["The frequency or count of observations","The standard deviation","The variable values (data ranges/bins)","The category labels"],answer:2,explanation:"In a histogram, the x-axis shows the values or ranges (bins) of the variable being displayed. The y-axis shows the frequency or count of observations falling within each bin."},
+  {id:54,topic:"Graphs in SPSS",type:"Theory",text:"Which chart is BEST for identifying outliers and comparing distributions across groups?",options:["Histogram","Boxplot","Bar chart","Line graph"],answer:1,explanation:"Boxplots are specifically designed to identify outliers (shown as individual points) and compare distributions across groups side by side, showing median, spread, and skewness simultaneously."},
+  {id:55,topic:"Graphs in SPSS",type:"Theory",text:"In a scatterplot, a trend line is used to:",options:["Show the average value of the y-axis variable","Visualise the relationship between the two variables","Connect all data points in order","Identify outliers"],answer:1,explanation:"A trend line (regression line) on a scatterplot helps visualise the direction and strength of the relationship between the two variables. It makes it easier to see if the relationship is positive, negative, or nonexistent."},
+  {id:56,topic:"Graphs in SPSS",type:"Theory",text:"If you want to compare the frequency of 'Marital Status' categories in a dataset, which graph would you create?",options:["Histogram","Boxplot","Scatterplot","Bar chart"],answer:3,explanation:"A bar chart is the appropriate choice for comparing frequencies across categories of a categorical variable like Marital Status (Single, Married, Divorced, etc.)."},
+
+  // WEEK 9 — ORGANIZING COMPUTATIONS
+  {id:57,topic:"Organising SPSS",type:"Theory",text:"Which SPSS function allows you to create a new variable from a mathematical formula (e.g., BMI = weight/height²)?",options:["Data > Compute Variable","Transform > Compute Variable","Analyze > Create Variable","Edit > New Variable"],answer:1,explanation:"Transform > Compute Variable in SPSS allows you to create new variables using mathematical formulas, functions, or logical conditions based on existing variables."},
+  {id:58,topic:"Organising SPSS",type:"Theory",text:"To run separate analyses for different subgroups (e.g., males and females separately) within the same dataset, you would use:",options:["Data > Select Cases","Data > Split File","Transform > Recode","Analyze > Split Dataset"],answer:1,explanation:"Data > Split File in SPSS allows you to run subsequent analyses separately for each category of a grouping variable — for example, producing separate output tables for males and females."},
+  {id:59,topic:"Organising SPSS",type:"Theory",text:"Which of the following is a best practice for presenting SPSS results in a research report?",options:["Copy raw SPSS output tables unchanged into the report","Include all output produced regardless of relevance","Export and edit output, reporting only relevant statistics with clear labels","Always report Syntax Editor commands in the report body"],answer:2,explanation:"Best practice is to export relevant SPSS output, clean it up, and present it with clear labels and descriptions. Not all output needs to be included — only what answers the research question."},
+  {id:60,topic:"Organising SPSS",type:"Theory",text:"SPSS output (tables and charts) can be exported to which of the following programs?",options:["Microsoft Word only","Excel only","Word, Excel, or PDF","Only SPSS's own .spv format"],answer:2,explanation:"SPSS output can be exported to several formats including Microsoft Word, Excel, and PDF, making it easy to incorporate results into reports and presentations."},
+
+  // WEEK 10 — NON-PARAMETRIC TESTS
+  {id:61,topic:"Non-Parametric Tests",type:"Theory",text:"The Mann-Whitney U test is the non-parametric equivalent of which parametric test?",options:["One-Sample t-test","Paired Samples t-test","Independent Samples t-test","One-Way ANOVA"],answer:2,explanation:"The Mann-Whitney U test is the non-parametric alternative to the Independent Samples t-test. It is used when comparing two independent groups and the data does not meet parametric assumptions."},
+  {id:62,topic:"Non-Parametric Tests",type:"Theory",text:"The Kruskal-Wallis test is used to compare:",options:["Two independent groups","Two related groups","Three or more independent groups","One group against a hypothesised value"],answer:2,explanation:"The Kruskal-Wallis test is the non-parametric alternative to One-Way ANOVA. It compares three or more independent groups when the data doesn't meet parametric assumptions."},
+  {id:63,topic:"Non-Parametric Tests",type:"Theory",text:"In SPSS, non-parametric tests for independent samples are accessed via:",options:["Analyze > Compare Means > Nonparametric","Analyze > Nonparametric Tests > Independent Samples","Data > Test > Non-Parametric","Analyze > Scale > Non-Parametric"],answer:1,explanation:"In SPSS, go to Analyze > Nonparametric Tests > Independent Samples to access the Mann-Whitney U test, Kruskal-Wallis test, and other non-parametric procedures for independent groups."},
+  {id:64,topic:"Non-Parametric Tests",type:"Theory",text:"Which of the following is a key advantage of non-parametric tests?",options:["They are always more powerful than parametric tests","They do not require assumptions about the population distribution (e.g., normality)","They can only be used with interval and ratio data","They produce exact p-values unlike parametric tests"],answer:1,explanation:"Non-parametric tests are distribution-free — they don't assume that the data follows a normal distribution. This makes them suitable for nominal, ordinal data, or small samples where normality cannot be assumed."},
+  {id:65,topic:"Non-Parametric Tests",type:"Theory",text:"When interpreting the Mann-Whitney U test output in SPSS, the key values to focus on are:",options:["The correlation coefficient and R²","The F-statistic and degrees of freedom","The U statistic and p-value","The mean difference and standard error"],answer:2,explanation:"For the Mann-Whitney U test, focus on the test statistic (U) and the p-value. If p < 0.05, the difference between the two groups is statistically significant."},
+
+  // WEEK 11 — RELIABILITY ANALYSIS
+  {id:66,topic:"Reliability Analysis",type:"Theory",text:"What does Cronbach's alpha measure?",options:["The validity of a measuring instrument","The internal consistency (reliability) of a set of items","The factor structure of a questionnaire","The correlation between two variables"],answer:1,explanation:"Cronbach's alpha measures internal consistency — the degree to which items in a scale measure the same underlying construct. It ranges from 0 to 1, with higher values indicating greater reliability."},
+  {id:67,topic:"Reliability Analysis",type:"Theory",text:"In SPSS, Cronbach's alpha is calculated via:",options:["Analyze > Descriptive Statistics > Reliability","Analyze > Scale > Reliability Analysis","Analyze > Correlate > Reliability","Data > Validate > Reliability"],answer:1,explanation:"To perform reliability analysis in SPSS: Analyze > Scale > Reliability Analysis. You add the items of your scale and select Alpha as the model to compute Cronbach's alpha."},
+  {id:68,topic:"Reliability Analysis",type:"Theory",text:"A Cronbach's alpha value of 0.85 would be interpreted as:",options:["Poor reliability — the scale should be discarded","Acceptable reliability — marginally usable","Good reliability — the scale is internally consistent","Perfect reliability — no improvement needed"],answer:2,explanation:"A Cronbach's alpha above 0.7 indicates good reliability. A value of 0.85 is well above the 0.7 threshold, indicating that the items in the scale are measuring the same construct consistently."},
+  {id:69,topic:"Reliability Analysis",type:"Theory",text:"What is the minimum acceptable Cronbach's alpha value for a scale to be considered reliable?",options:["0.5","0.6","0.7","0.9"],answer:2,explanation:"A Cronbach's alpha of 0.7 (or above) is the generally accepted threshold for good reliability. Values below 0.7 suggest poor internal consistency and that the scale may need revision."},
+
+  // WEEK 12 — VOCABULARY
+  {id:70,topic:"Key Vocabulary",type:"Theory",text:"'Statistical inference' refers to:",options:["Describing the characteristics of the sample only","Drawing conclusions about a population based on sample data","Running descriptive statistics on all available data","Transforming raw data into a usable format"],answer:1,explanation:"Statistical inference involves drawing conclusions or making predictions about a population parameter based on sample data. This includes hypothesis testing, confidence intervals, and estimation."},
+  {id:71,topic:"Key Vocabulary",type:"Theory",text:"'Data transformation' in statistical computing refers to:",options:["Moving data from one software to another","Converting raw data into a suitable format for analysis (e.g., log transformation, standardisation)","Exporting data to PDF or Excel","Entering data manually into SPSS"],answer:1,explanation:"Data transformation involves converting or modifying data — such as applying logarithms to skewed data, standardising scores (z-scores), or recoding variables — to make them suitable for a particular analysis."},
+  {id:72,topic:"Key Vocabulary",type:"Theory",text:"Which term describes a value that falls far outside the normal range of the dataset and can distort statistical analyses?",options:["Residual","Outlier","Leverage point","Confound"],answer:1,explanation:"An outlier is a data value that falls far outside the pattern of the rest of the dataset. Outliers can significantly distort means, variances, and regression slopes."},
+  {id:73,topic:"Key Vocabulary",type:"Theory",text:"'Effect size' in statistical analysis measures:",options:["Whether the result is statistically significant","The sample size required for 80% power","The practical magnitude or importance of a difference or relationship","The probability of making a Type I error"],answer:2,explanation:"Effect size measures the practical or practical significance of a result — how large the difference or relationship actually is. Common measures include Cohen's d (for t-tests) and eta-squared (for ANOVA)."},
+  {id:74,topic:"Key Vocabulary",type:"Theory",text:"What is the 'null hypothesis' in statistical testing?",options:["The hypothesis that there IS a significant effect or difference","The hypothesis that the researcher wants to prove","The hypothesis that there is NO effect or difference between groups","The hypothesis generated from previous literature only"],answer:2,explanation:"The null hypothesis (H₀) states that there is no effect, no difference, or no relationship between variables. It is the default assumption that is tested and either rejected or not rejected based on the p-value."},
+  {id:75,topic:"Key Vocabulary",type:"Theory",text:"SPSS stores information about the meaning of variables and values in what is called the:",options:["Data Registry","Output Log","Dictionary","Codebook File"],answer:2,explanation:"In SPSS, all metadata (variable names, labels, value labels, types) is stored in the Dictionary, which is part of the SPSS data file. This is equivalent to what others might call a codebook."},
+
+  // MIXED — HARDER APPLICATION QUESTIONS
+  {id:76,topic:"Applied SPSS",type:"Calculation",text:"A researcher wants to test whether there is a difference in exam scores across four different teaching methods. Which test should they use?",options:["Independent Samples t-test","Paired Samples t-test","One-Way ANOVA","Chi-square test"],answer:2,explanation:"When comparing means across three or more independent groups (four teaching methods here), One-Way ANOVA is the correct test. A t-test only compares two groups."},
+  {id:77,topic:"Applied SPSS",type:"Calculation",text:"A questionnaire has 10 items rated on a 5-point Likert scale. To check if these items consistently measure the same concept, a researcher should run:",options:["Pearson correlation between all pairs of items","Cronbach's alpha reliability analysis","Factor analysis","One-Way ANOVA"],answer:1,explanation:"Cronbach's alpha reliability analysis assesses the internal consistency of a set of items. A high alpha (>0.7) confirms the items are measuring the same underlying construct."},
+  {id:78,topic:"Applied SPSS",type:"Calculation",text:"A dataset of 500 respondents shows the number of children they have (0, 1, 2, 3, 4+). This variable is best classified as:",options:["Nominal — it's just a count","Ordinal — the values have order but unequal intervals","Ratio — it has equal intervals and a true zero","Interval — it has equal intervals but no true zero"],answer:2,explanation:"Number of children is ratio data: the values are counts (equal intervals), and zero truly means having no children (true zero). You can meaningfully say someone with 4 children has twice as many as someone with 2."},
+  {id:79,topic:"Applied SPSS",type:"Calculation",text:"A scatterplot of Study Hours (x) vs Exam Scores (y) shows points rising from left to right. This pattern indicates:",options:["A negative correlation — more study leads to lower scores","No correlation — study hours and exam scores are unrelated","A positive correlation — more study is associated with higher scores","A perfect correlation of r = 1.0"],answer:2,explanation:"When points in a scatterplot rise from left to right, it indicates a positive correlation — as one variable (study hours) increases, the other (exam scores) also tends to increase."},
+  {id:80,topic:"Applied SPSS",type:"Calculation",text:"A histogram of exam scores shows the data is 'skewed to the right' (a long tail on the right side). What does this imply?",options:["Most students scored very high, with a few very low scorers","Most students scored very low, with a few very high scorers","The data is perfectly normally distributed","The mean equals the median"],answer:1,explanation:"Right (positive) skew means the long tail is on the right — most values are clustered on the low end, but there are a few unusually high values pulling the mean upward. In a right-skewed distribution, mean > median."},
+];
+
+const state = {
+  answers: {},
+  revealed: {},
+  bookmarks: new Set(),
+  filter: 'All',
+  search: '',
+  shuffled: [...questions],
+  isShuffled: false,
+  timerSecs: 0,
+  timerInterval: null,
+};
+
+function init() {
+  buildFilters();
+  renderQuestions();
+  startTimer();
+}
+
+function buildFilters() {
+  const topics = ['All', ...new Set(questions.map(q => q.topic))];
+  const row = document.getElementById('filter-row');
+  row.innerHTML = topics.map(t =>
+    `<button class="filter-pill${t === 'All' ? ' active' : ''}" onclick="setFilter('${t}', this)">${t}</button>`
+  ).join('');
+}
+
+function setFilter(topic, btn) {
+  state.filter = topic;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuestions();
+}
+
+function filterQuestions() {
+  state.search = document.getElementById('search-input').value.toLowerCase();
+  renderQuestions();
+}
+
+function getVisible() {
+  return state.shuffled.filter(q => {
+    const matchFilter = state.filter === 'All' || q.topic === state.filter;
+    const matchSearch = !state.search ||
+      q.text.toLowerCase().includes(state.search) ||
+      q.topic.toLowerCase().includes(state.search) ||
+      q.options.some(o => o.toLowerCase().includes(state.search));
+    return matchFilter && matchSearch;
+  });
+}
+
+function renderQuestions() {
+  const visible = getVisible();
+  const list = document.getElementById('q-list');
+  const noRes = document.getElementById('no-results');
+  if (visible.length === 0) {
+    list.innerHTML = '';
+    noRes.style.display = 'block';
+  } else {
+    noRes.style.display = 'none';
+    list.innerHTML = visible.map((q, i) => buildCard(q, i)).join('');
+  }
+  updateStats();
+}
+
+function buildCard(q, idx) {
+  const answered = state.answers[q.id] !== undefined;
+  const revealed = state.revealed[q.id];
+  const bk = state.bookmarks.has(q.id);
+  const chosen = state.answers[q.id];
+
+  const opts = q.options.map((opt, i) => {
+    let cls = 'opt';
+    if (answered || revealed) {
+      cls += ' disabled';
+      if (i === q.answer) {
+        cls += answered ? ' correct' : ' revealed-correct';
+      } else if (answered && i === chosen) {
+        cls += ' wrong';
+      }
+    }
+    const onclick = (!answered && !revealed) ? `pickAnswer(${q.id}, ${i})` : '';
+    return `<div class="${cls}" ${onclick ? `onclick="${onclick}"` : ''}>
+      <div class="opt-letter">${'ABCD'[i]}</div>
+      <div class="opt-text">${opt}</div>
+    </div>`;
+  }).join('');
+
+  const showReveal = !answered && !revealed;
+  const showExpl = answered || revealed;
+
+  return `<div class="q-card${bk ? ' bookmarked' : ''}" id="qcard-${q.id}">
+    <div class="q-meta">
+      <span class="q-num">Q${q.id}</span>
+      <span class="q-topic">${q.topic}</span>
+      <span class="q-type">${q.type}</span>
+      <button class="q-bk-btn${bk ? ' active' : ''}" onclick="toggleBk(${q.id})" title="Bookmark">${bk ? '🔖' : '🔖'}</button>
+    </div>
+    <div class="q-text">${q.text}</div>
+    <div class="options-grid">${opts}</div>
+    ${showReveal ? `<button class="reveal-btn" onclick="revealAns(${q.id})">Reveal Answer</button>` : ''}
+    ${showExpl ? `<div class="explanation"><strong>💡 Explanation:</strong> ${q.explanation}</div>` : ''}
+  </div>`;
+}
+
+function pickAnswer(id, chosen) {
+  if (state.answers[id] !== undefined || state.revealed[id]) return;
+  state.answers[id] = chosen;
+  const q = questions.find(x => x.id === id);
+  const card = document.getElementById(`qcard-${id}`);
+  if (card) {
+    const visible = getVisible();
+    const idx = visible.findIndex(x => x.id === id);
+    card.outerHTML = buildCard(q, idx);
+  }
+  updateStats();
+  checkDiagnostic();
+}
+
+function revealAns(id) {
+  state.revealed[id] = true;
+  const q = questions.find(x => x.id === id);
+  const card = document.getElementById(`qcard-${id}`);
+  if (card) {
+    const visible = getVisible();
+    const idx = visible.findIndex(x => x.id === id);
+    card.outerHTML = buildCard(q, idx);
+  }
+  updateStats();
+}
+
+function revealAll() {
+  getVisible().forEach(q => {
+    if (!state.answers[q.id]) state.revealed[q.id] = true;
+  });
+  renderQuestions();
+}
+
+function resetQuiz() {
+  state.answers = {};
+  state.revealed = {};
+  state.bookmarks.clear();
+  state.filter = 'All';
+  state.search = '';
+  state.shuffled = [...questions];
+  state.isShuffled = false;
+  document.getElementById('search-input').value = '';
+  document.getElementById('shuffle-note').style.display = 'none';
+  document.querySelectorAll('.filter-pill').forEach((b, i) => b.classList.toggle('active', i === 0));
+  clearInterval(state.timerInterval);
+  state.timerSecs = 0;
+  document.getElementById('timer').textContent = '⏱ 00:00';
+  startTimer();
+  updateBookmarkPanel();
+  renderQuestions();
+}
+
+function shuffleQuestions() {
+  const arr = [...state.shuffled];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  state.shuffled = arr;
+  state.isShuffled = true;
+  document.getElementById('shuffle-note').style.display = 'block';
+  renderQuestions();
+}
+
+function toggleBk(id) {
+  if (state.bookmarks.has(id)) state.bookmarks.delete(id);
+  else state.bookmarks.add(id);
+  updateBookmarkPanel();
+  const q = questions.find(x => x.id === id);
+  const card = document.getElementById(`qcard-${id}`);
+  if (card) {
+    const visible = getVisible();
+    const idx = visible.findIndex(x => x.id === id);
+    card.outerHTML = buildCard(q, idx);
+  }
+}
+
+function toggleBookmarks() {
+  const card = document.getElementById('bm-card');
+  card.style.display = card.style.display === 'none' ? 'block' : 'none';
+  updateBookmarkPanel();
+}
+
+function updateBookmarkPanel() {
+  const list = document.getElementById('bm-list');
+  if (state.bookmarks.size === 0) {
+    list.innerHTML = '<span style="font-size:12px;color:var(--ink3)">No bookmarks yet. Click 🔖 on any question to bookmark it.</span>';
+  } else {
+    list.innerHTML = [...state.bookmarks].map(id =>
+      `<div class="bm-pill" onclick="scrollToQ(${id})">Q${id}</div>`
+    ).join('');
+  }
+}
+
+function scrollToQ(id) {
+  const el = document.getElementById(`qcard-${id}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function updateStats() {
+  const visible = getVisible();
+  const attempted = Object.keys(state.answers).filter(id => visible.find(q => q.id == id)).length;
+  const correct = Object.entries(state.answers).filter(([id, chosen]) => {
+    const q = questions.find(x => x.id == id);
+    return q && chosen === q.answer && visible.find(v => v.id == id);
+  }).length;
+  const wrong = attempted - correct;
+  const score = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+  document.getElementById('s-showing').textContent = visible.length;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('s-attempted').textContent = attempted;
+  document.getElementById('s-score').textContent = score + '%';
+  const total = questions.length;
+  const totalAttempted = Object.keys(state.answers).length + Object.keys(state.revealed).length;
+  const pct = Math.min(100, Math.round((totalAttempted / total) * 100));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${Object.keys(state.answers).length} / ${total}`;
+}
+
+function checkDiagnostic() {
+  const count = Object.keys(state.answers).length;
+  const bar = document.getElementById('diag-bar');
+  if (count >= 10) bar.classList.add('show');
+  else bar.classList.remove('show');
+}
+
+function toggleSummary() {
+  document.getElementById('sum-card').classList.toggle('open');
+}
+
+function openModal() {
+  document.getElementById('modal-body').innerHTML = buildReport();
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => {
+    document.querySelectorAll('.topic-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 80);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function buildReport() {
+  const total = questions.length;
+  const attempted = Object.keys(state.answers).length;
+  const correct = Object.entries(state.answers).filter(([id, chosen]) => {
+    const q = questions.find(x => x.id == id);
+    return q && chosen === q.answer;
+  }).length;
+  const wrong = attempted - correct;
+  const score = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+  // By topic
+  const topics = [...new Set(questions.map(q => q.topic))];
+  const topicBars = topics.map(t => {
+    const qs = questions.filter(q => q.topic === t);
+    const att = qs.filter(q => state.answers[q.id] !== undefined);
+    const cor = att.filter(q => state.answers[q.id] === q.answer);
+    const pct = att.length > 0 ? Math.round((cor.length / att.length) * 100) : 0;
+    const color = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--primary)';
+    return `<div class="topic-bar-row">
+      <div class="topic-bar-label"><span>${t}</span><span>${cor.length}/${att.length} (${pct}%)</span></div>
+      <div class="topic-bar-bg"><div class="topic-bar-fill" data-pct="${pct}" style="background:${color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // By type
+  const types = ['Theory', 'Calculation'];
+  const typeCells = types.map(t => {
+    const icon = t === 'Theory' ? '📖' : '🔢';
+    const qs = questions.filter(q => q.type === t);
+    const att = qs.filter(q => state.answers[q.id] !== undefined);
+    const cor = att.filter(q => state.answers[q.id] === q.answer);
+    return `<div class="type-cell"><div class="tc-icon">${icon}</div><div class="tc-val">${cor.length}/${att.length}</div><div class="tc-lbl">${t}</div></div>`;
+  }).join('');
+
+  // Focus areas
+  const focusList = topics.map(t => {
+    const qs = questions.filter(q => q.topic === t);
+    const att = qs.filter(q => state.answers[q.id] !== undefined);
+    if (att.length === 0) return null;
+    const cor = att.filter(q => state.answers[q.id] === q.answer);
+    const pct = Math.round((cor.length / att.length) * 100);
+    if (pct < 40) return `<div class="focus-card critical">🚨 <strong>${t}</strong> — Only ${pct}% correct. Review lecture notes urgently.</div>`;
+    if (pct < 70) return `<div class="focus-card warning">⚠️ <strong>${t}</strong> — ${pct}% correct. Some revision needed.</div>`;
+    return `<div class="focus-card good">✅ <strong>${t}</strong> — ${pct}% correct. Well done!</div>`;
+  }).filter(Boolean).join('') || '<p style="font-size:13px;color:var(--ink3)">Answer more questions to see topic-level feedback.</p>';
+
+  let verdict, vcolor;
+  if (score >= 80) { verdict = `<strong>Excellent work!</strong> You scored ${score}%. You have a strong command of STA 122 material. Keep it up!`; vcolor = '#16A34A'; }
+  else if (score >= 60) { verdict = `<strong>Good effort!</strong> You scored ${score}%. Review the topics highlighted above to push toward distinction.`; vcolor = var_amber; }
+  else if (score >= 40) { verdict = `<strong>Fair performance.</strong> You scored ${score}%. Several key topics need attention — go back to the lecture notes for weak areas.`; vcolor = '#D97706'; }
+  else { verdict = `<strong>Needs improvement.</strong> You scored ${score}%. Don't be discouraged — focus on the revision summary and re-attempt the quiz.`; vcolor = '#E8302A'; }
+
+  return `
+    <div class="score-grid">
+      <div class="score-cell g"><div class="sc-val">${correct}</div><div class="sc-lbl">Correct</div></div>
+      <div class="score-cell r"><div class="sc-val">${wrong}</div><div class="sc-lbl">Wrong</div></div>
+      <div class="score-cell a"><div class="sc-val">${score}%</div><div class="sc-lbl">Score</div></div>
+      <div class="score-cell b"><div class="sc-val">${attempted}/${total}</div><div class="sc-lbl">Attempted</div></div>
+    </div>
+    <div class="section-title">📊 Topic Performance</div>
+    ${topicBars}
+    <div class="section-title">📝 Performance by Type</div>
+    <div class="type-grid">${typeCells}</div>
+    <div class="section-title">🎯 Areas to Focus On</div>
+    ${focusList}
+    <div class="verdict-box">${verdict}</div>
+  `;
+}
+
+// Fix a minor JS issue — define var_amber as string
+const var_amber = '#D97706';
+
+function startTimer() {
+  state.timerInterval = setInterval(() => {
+    state.timerSecs++;
+    const m = String(Math.floor(state.timerSecs / 60)).padStart(2, '0');
+    const s = String(state.timerSecs % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `⏱ ${m}:${s}`;
+  }, 1000);
+}
+
+init();
+</script>
+</body>
+</html>
